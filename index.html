@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Флеш-карточки с примерами</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(to right, #2c3e50, #4a6491);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            position: relative;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .lang-switch {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 50px;
+            padding: 8px 15px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .lang-switch:hover {
+            background-color: rgba(255, 255, 255, 0.3);
+        }
+        
+        .app-content {
+            padding: 30px;
+            min-height: 550px;
+        }
+        
+        /* Начальный экран */
+        .start-screen {
+            text-align: center;
+            padding: 20px 0;
+        }
+        
+        .mode-selector {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 40px 0;
+        }
+        
+        .mode-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            width: 220px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 3px solid transparent;
+        }
+        
+        .mode-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .mode-card.active {
+            border-color: #3498db;
+        }
+        
+        .mode-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: #3498db;
+        }
+        
+        .mode-card h3 {
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        
+        .mode-card p {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        
+        .start-btn {
+            background: linear-gradient(to right, #3498db, #2c3e50);
+            color: white;
+            border: none;
+            padding: 15px 50px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+        
+        .start-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(52, 152, 219, 0.6);
+        }
+        
+        /* Экран с карточками */
+        .card-screen {
+            display: none;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-item {
+            text-align: center;
+            flex: 1;
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+        }
+        
+        .card-container {
+            perspective: 1000px;
+            height: 400px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.8s;
+            cursor: pointer;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+        }
+        
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+        
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+        
+        .card-front {
+            background: linear-gradient(135deg, #3498db, #8e44ad);
+            color: white;
+        }
+        
+        .card-back {
+            background: linear-gradient(135deg, #2ecc71, #3498db);
+            color: white;
+            transform: rotateY(180deg);
+        }
+        
+        .card-text {
+            font-size: 2.2rem;
+            text-align: center;
+            margin-bottom: 10px;
+            font-weight: 600;
+            line-height: 1.3;
+        }
+        
+        .card-translation {
+            font-size: 1.8rem;
+            text-align: center;
+            margin-bottom: 20px;
+            font-weight: 600;
+            line-height: 1.3;
+        }
+        
+        .example-container {
+            background-color: rgba(255, 255, 255, 0.15);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            width: 90%;
+        }
+        
+        .example-title {
+            font-size: 1rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+        
+        .example-text {
+            font-size: 1.1rem;
+            line-height: 1.4;
+            margin-bottom: 8px;
+        }
+        
+        .example-translation {
+            font-size: 1rem;
+            line-height: 1.4;
+            font-style: italic;
+            opacity: 0.9;
+        }
+        
+        .card-instruction {
+            position: absolute;
+            bottom: 20px;
+            font-size: 1rem;
+            opacity: 0.8;
+            text-align: center;
+        }
+        
+        .card-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            opacity: 0.7;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .control-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background-color: #2c3e50;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+        }
+        
+        .control-btn:hover {
+            background-color: #3498db;
+            transform: translateY(-3px);
+        }
+        
+        .control-btn i {
+            font-size: 1.1rem;
+        }
+        
+        .learned-btn {
+            background-color: #27ae60;
+        }
+        
+        .learned-btn:hover {
+            background-color: #2ecc71;
+        }
+        
+        .shuffle-btn {
+            background-color: #e74c3c;
+        }
+        
+        .shuffle-btn:hover {
+            background-color: #c0392b;
+        }
+        
+        .back-btn {
+            background-color: #7f8c8d;
+        }
+        
+        .back-btn:hover {
+            background-color: #95a5a6;
+        }
+        
+        /* Анимации */
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; transform: scale(0.9); }
+        }
+        
+        .card-learned {
+            animation: fadeOut 0.5s forwards;
+        }
+        
+        /* Прогресс бар */
+        .progress-container {
+            height: 8px;
+            background-color: #ecf0f1;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(to right, #2ecc71, #3498db);
+            width: 0%;
+            transition: width 0.5s;
+        }
+        
+        /* Фильтры по категориям */
+        .filter-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-btn {
+            background-color: #ecf0f1;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+        
+        .filter-btn.active {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .container {
+                max-width: 95%;
+            }
+            
+            .mode-selector {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .card-text, .card-translation {
+                font-size: 1.8rem;
+            }
+            
+            .controls {
+                flex-wrap: wrap;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .card-container {
+                height: 400px;
+            }
+            
+            .filter-container {
+                flex-wrap: wrap;
+            }
+            
+            .example-text {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1 id="app-title">Флеш-карточки с примерами</h1>
+            <p class="subtitle" id="app-subtitle">Учите слова с контекстными примерами</p>
+            <div class="lang-switch" id="lang-switch">
+                <i class="fas fa-language"></i>
+                <span id="lang-text">English</span>
+            </div>
+        </header>
+        
+        <div class="app-content">
+            <!-- Начальный экран -->
+            <div class="start-screen" id="start-screen">
+                <h2 id="mode-title">Выберите режим изучения</h2>
+                <p id="mode-description">Карточки будут показываться в выбранном порядке</p>
+                
+                <div class="mode-selector">
+                    <div class="mode-card" id="mode-ru-en">
+                        <div class="mode-icon">
+                            <i class="fas fa-flag"></i>
+                        </div>
+                        <h3>Русский → Английский</h3>
+                        <p>На лицевой стороне - русские слова, на обороте - английский перевод с примерами</p>
+                    </div>
+                    
+                    <div class="mode-card" id="mode-en-ru">
+                        <div class="mode-icon">
+                            <i class="fas fa-flag-usa"></i>
+                        </div>
+                        <h3>Английский → Русский</h3>
+                        <p>На лицевой стороне - английские слова, на обороте - русский перевод с примерами</p>
+                    </div>
+                </div>
+                
+                <button class="start-btn" id="start-btn">Начать обучение</button>
+            </div>
+            
+            <!-- Экран с карточками -->
+            <div class="card-screen" id="card-screen">
+                <div class="stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="cards-left">20</div>
+                        <div class="stat-label" id="cards-left-label">Осталось карточек</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="cards-learned">0</div>
+                        <div class="stat-label" id="cards-learned-label">Выучено</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="cards-total">20</div>
+                        <div class="stat-label" id="cards-total-label">Всего карточек</div>
+                    </div>
+                </div>
+                
+                <div class="filter-container">
+                    <button class="filter-btn active" id="filter-all">Все слова</button>
+                    <button class="filter-btn" id="filter-learning">Обучение</button>
+                    <button class="filter-btn" id="filter-thinking">Мышление</button>
+                    <button class="filter-btn" id="filter-behavior">Поведение</button>
+                </div>
+                
+                <div class="progress-container">
+                    <div class="progress-bar" id="progress-bar"></div>
+                </div>
+                
+                <div class="card-container">
+                    <div class="card" id="card">
+                        <div class="card-face card-front">
+                            <div class="card-icon">
+                                <i class="fas fa-language"></i>
+                            </div>
+                            <div class="card-text" id="card-front-text">слово</div>
+                            <div class="card-instruction" id="card-front-instruction">Нажмите, чтобы перевернуть</div>
+                        </div>
+                        <div class="card-face card-back">
+                            <div class="card-icon">
+                                <i class="fas fa-exchange-alt"></i>
+                            </div>
+                            <div class="card-translation" id="card-back-translation">translation</div>
+                            
+                            <div class="example-container">
+                                <div class="example-title" id="example-title">Пример:</div>
+                                <div class="example-text" id="card-back-example">Пример предложения на английском</div>
+                                <div class="example-translation" id="card-back-example-translation">Перевод примера на русский</div>
+                            </div>
+                            
+                            <div class="card-instruction" id="card-back-instruction">Нажмите, чтобы перевернуть обратно</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="controls">
+                    <button class="control-btn learned-btn" id="learned-btn">
+                        <i class="fas fa-check-circle"></i>
+                        <span id="learned-text">Выучено</span>
+                    </button>
+                    <button class="control-btn shuffle-btn" id="shuffle-btn">
+                        <i class="fas fa-random"></i>
+                        <span id="shuffle-text">Перемешать</span>
+                    </button>
+                    <button class="control-btn back-btn" id="back-btn">
+                        <i class="fas fa-arrow-left"></i>
+                        <span id="back-text">Назад к выбору</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Данные приложения на двух языках
+        const translations = {
+            ru: {
+                appTitle: "Флеш-карточки с примерами",
+                appSubtitle: "Учите слова с контекстными примерами",
+                langText: "English",
+                modeTitle: "Выберите режим изучения",
+                modeDescription: "Карточки будут показываться в выбранном порядке",
+                modeRuEn: "Русский → Английский",
+                modeRuEnDesc: "На лицевой стороне - русские слова, на обороте - английский перевод с примерами",
+                modeEnRu: "Английский → Русский",
+                modeEnRuDesc: "На лицевой стороне - английские слова, на обороте - русский перевод с примерами",
+                startBtn: "Начать обучение",
+                cardsLeft: "Осталось карточек",
+                cardsLearned: "Выучено",
+                cardsTotal: "Всего карточек",
+                cardInstruction: "Нажмите, чтобы перевернуть",
+                cardInstructionBack: "Нажмите, чтобы перевернуть обратно",
+                learnedText: "Выучено",
+                shuffleText: "Перемешать",
+                backText: "Назад к выбору",
+                exampleTitle: "Пример:",
+                filterAll: "Все слова",
+                filterLearning: "Обучение",
+                filterThinking: "Мышление",
+                filterBehavior: "Поведение"
+            },
+            en: {
+                appTitle: "Flashcards with Examples",
+                appSubtitle: "Learn words with contextual examples",
+                langText: "Русский",
+                modeTitle: "Choose learning mode",
+                modeDescription: "Cards will be displayed in the selected order",
+                modeRuEn: "Russian → English",
+                modeRuEnDesc: "Front side - Russian words, back side - English translation with examples",
+                modeEnRu: "English → Russian",
+                modeEnRuDesc: "Front side - English words, back side - Russian translation with examples",
+                startBtn: "Start Learning",
+                cardsLeft: "Cards Left",
+                cardsLearned: "Learned",
+                cardsTotal: "Total Cards",
+                cardInstruction: "Click to flip",
+                cardInstructionBack: "Click to flip back",
+                learnedText: "Learned",
+                shuffleText: "Shuffle",
+                backText: "Back to selection",
+                exampleTitle: "Example:",
+                filterAll: "All words",
+                filterLearning: "Learning",
+                filterThinking: "Thinking",
+                filterBehavior: "Behavior"
+            }
+        };
+
+        // Данные карточек (20 карточек с примерами)
+        const cardsData = [
+            {
+                english: "intense",
+                russian: "интенсивный, сильный, острый",
+                exampleEnglish: "The training was very intense and challenging.",
+                exampleRussian: "Тренировка была очень интенсивной и сложной.",
+                category: "thinking"
+            },
+            {
+                english: "improve",
+                russian: "улучшать",
+                exampleEnglish: "You need to improve your vocabulary to pass the exam.",
+                exampleRussian: "Тебе нужно улучшить свой словарный запас, чтобы сдать экзамен.",
+                category: "learning"
+            },
+            {
+                english: "fail",
+                russian: "потерпеть поражение, проиграть, провалиться",
+                exampleEnglish: "Don't be afraid to fail, it's part of the learning process.",
+                exampleRussian: "Не бойся провалиться, это часть процесса обучения.",
+                category: "learning"
+            },
+            {
+                english: "educate",
+                russian: "обучать",
+                exampleEnglish: "Parents should educate their children about the importance of reading.",
+                exampleRussian: "Родители должны обучать своих детей важности чтения.",
+                category: "learning"
+            },
+            {
+                english: "certify",
+                russian: "удостоверять",
+                exampleEnglish: "This document certifies that you have completed the course.",
+                exampleRussian: "Этот документ удостоверяет, что вы завершили курс.",
+                category: "learning"
+            },
+            {
+                english: "behave",
+                russian: "вести себя",
+                exampleEnglish: "Children should learn how to behave properly in public.",
+                exampleRussian: "Дети должны учиться, как правильно вести себя на публике.",
+                category: "behavior"
+            },
+            {
+                english: "attend",
+                russian: "присутствовать, посещать",
+                exampleEnglish: "All students must attend the lecture tomorrow.",
+                exampleRussian: "Все студенты должны присутствовать на лекции завтра.",
+                category: "learning"
+            },
+            {
+                english: "academy",
+                russian: "академия",
+                exampleEnglish: "He was accepted to the military academy after school.",
+                exampleRussian: "Его приняли в военную академию после школы.",
+                category: "learning"
+            },
+            {
+                english: "understand",
+                russian: "понимать",
+                exampleEnglish: "I don't understand this complicated mathematical formula.",
+                exampleRussian: "Я не понимаю эту сложную математическую формулу.",
+                category: "thinking"
+            },
+            {
+                english: "think",
+                russian: "думать, полагать, считать",
+                exampleEnglish: "I think we should reconsider our approach to this problem.",
+                exampleRussian: "Я думаю, нам следует пересмотреть наш подход к этой проблеме.",
+                category: "thinking"
+            },
+            {
+                english: "teach",
+                russian: "учить (кого-то)",
+                exampleEnglish: "My grandfather taught me how to play chess when I was five.",
+                exampleRussian: "Мой дедушка научил меня играть в шахматы, когда мне было пять.",
+                category: "learning"
+            },
+            {
+                english: "study",
+                russian: "учиться, изучать",
+                exampleEnglish: "She needs to study harder to get into a good university.",
+                exampleRussian: "Ей нужно учиться усерднее, чтобы поступить в хороший университет.",
+                category: "learning"
+            },
+            {
+                english: "solve",
+                russian: "решать",
+                exampleEnglish: "We need to solve this equation before the end of the class.",
+                exampleRussian: "Нам нужно решить это уравнение до конца урока.",
+                category: "thinking"
+            },
+            {
+                english: "scholar",
+                russian: "ученый",
+                exampleEnglish: "The scholar published an important research paper last month.",
+                exampleRussian: "Ученый опубликовал важную исследовательскую работу в прошлом месяце.",
+                category: "learning"
+            },
+            {
+                english: "revise",
+                russian: "исправлять, повторять (материал)",
+                exampleEnglish: "You should revise all the material before the final exam.",
+                exampleRussian: "Тебе следует повторить весь материал перед финальным экзаменом.",
+                category: "learning"
+            },
+            {
+                english: "reason",
+                russian: "причина",
+                exampleEnglish: "The main reason for his success is hard work and dedication.",
+                exampleRussian: "Основная причина его успеха - тяжелая работа и преданность делу.",
+                category: "thinking"
+            },
+            {
+                english: "literate",
+                russian: "грамотный",
+                exampleEnglish: "In today's world, it's important to be digitally literate.",
+                exampleRussian: "В современном мире важно быть грамотным в цифровых технологиях.",
+                category: "learning"
+            },
+            {
+                english: "unreasonably",
+                russian: "неоправданно, необоснованно",
+                exampleEnglish: "The teacher was unreasonably strict with the new student.",
+                exampleRussian: "Учитель был неоправданно строг с новым учеником.",
+                category: "thinking"
+            },
+            {
+                english: "reasoning",
+                russian: "рассуждение, аргументация",
+                exampleEnglish: "Her reasoning was logical and well-supported by evidence.",
+                exampleRussian: "Ее рассуждения были логичными и хорошо подкреплены доказательствами.",
+                category: "thinking"
+            }
+        ];
+
+        // Состояние приложения
+        let appState = {
+            currentLang: 'ru',
+            currentMode: 'ru-en',
+            currentCardIndex: 0,
+            learnedCards: [],
+            isCardFlipped: false,
+            remainingCards: [...Array(cardsData.length).keys()],
+            currentFilter: 'all'
+        };
+
+        // DOM элементы
+        const startScreen = document.getElementById('start-screen');
+        const cardScreen = document.getElementById('card-screen');
+        const modeRuEn = document.getElementById('mode-ru-en');
+        const modeEnRu = document.getElementById('mode-en-ru');
+        const startBtn = document.getElementById('start-btn');
+        const langSwitch = document.getElementById('lang-switch');
+        const card = document.getElementById('card');
+        const cardFrontText = document.getElementById('card-front-text');
+        const cardBackTranslation = document.getElementById('card-back-translation');
+        const cardBackExample = document.getElementById('card-back-example');
+        const cardBackExampleTranslation = document.getElementById('card-back-example-translation');
+        const cardsLeftEl = document.getElementById('cards-left');
+        const cardsLearnedEl = document.getElementById('cards-learned');
+        const cardsTotalEl = document.getElementById('cards-total');
+        const learnedBtn = document.getElementById('learned-btn');
+        const shuffleBtn = document.getElementById('shuffle-btn');
+        const backBtn = document.getElementById('back-btn');
+        const cardFrontInstruction = document.getElementById('card-front-instruction');
+        const cardBackInstruction = document.getElementById('card-back-instruction');
+        const progressBar = document.getElementById('progress-bar');
+        const filterAll = document.getElementById('filter-all');
+        const filterLearning = document.getElementById('filter-learning');
+        const filterThinking = document.getElementById('filter-thinking');
+        const filterBehavior = document.getElementById('filter-behavior');
+        const exampleTitle = document.getElementById('example-title');
+
+        // Инициализация приложения
+        function initApp() {
+            // Установка обработчиков событий
+            modeRuEn.addEventListener('click', () => selectMode('ru-en'));
+            modeEnRu.addEventListener('click', () => selectMode('en-ru'));
+            startBtn.addEventListener('click', startLearning);
+            langSwitch.addEventListener('click', toggleLanguage);
+            card.addEventListener('click', flipCard);
+            learnedBtn.addEventListener('click', markAsLearned);
+            shuffleBtn.addEventListener('click', shuffleCards);
+            backBtn.addEventListener('click', goBack);
+            
+            // Обработчики для фильтров
+            filterAll.addEventListener('click', () => setFilter('all'));
+            filterLearning.addEventListener('click', () => setFilter('learning'));
+            filterThinking.addEventListener('click', () => setFilter('thinking'));
+            filterBehavior.addEventListener('click', () => setFilter('behavior'));
+            
+            // Инициализация выбора режима
+            selectMode('ru-en');
+            
+            // Обновление интерфейса
+            updateUI();
+        }
+
+        // Выбор режима
+        function selectMode(mode) {
+            appState.currentMode = mode;
+            
+            // Убираем активный класс у всех карточек
+            modeRuEn.classList.remove('active');
+            modeEnRu.classList.remove('active');
+            
+            // Добавляем активный класс выбранной карточке
+            if (mode === 'ru-en') {
+                modeRuEn.classList.add('active');
+            } else {
+                modeEnRu.classList.add('active');
+            }
+        }
+
+        // Установка фильтра
+        function setFilter(filter) {
+            appState.currentFilter = filter;
+            
+            // Обновляем активный класс у кнопок фильтра
+            filterAll.classList.remove('active');
+            filterLearning.classList.remove('active');
+            filterThinking.classList.remove('active');
+            filterBehavior.classList.remove('active');
+            
+            if (filter === 'all') {
+                filterAll.classList.add('active');
+            } else if (filter === 'learning') {
+                filterLearning.classList.add('active');
+            } else if (filter === 'thinking') {
+                filterThinking.classList.add('active');
+            } else {
+                filterBehavior.classList.add('active');
+            }
+            
+            // Сбрасываем состояние и перезагружаем карточки
+            appState.currentCardIndex = 0;
+            appState.learnedCards = [];
+            appState.isCardFlipped = false;
+            
+            // Фильтруем карточки в зависимости от выбранного фильтра
+            if (filter === 'all') {
+                appState.remainingCards = [...Array(cardsData.length).keys()];
+            } else {
+                appState.remainingCards = cardsData
+                    .map((card, index) => ({card, index}))
+                    .filter(item => item.card.category === filter)
+                    .map(item => item.index);
+            }
+            
+            // Перемешиваем карточки
+            shuffleArray(appState.remainingCards);
+            
+            // Обновляем статистику
+            updateStats();
+            updateProgressBar();
+            
+            // Загружаем первую карточку
+            loadCard();
+        }
+
+        // Начало обучения
+        function startLearning() {
+            // Сброс состояния
+            appState.currentCardIndex = 0;
+            appState.learnedCards = [];
+            appState.isCardFlipped = false;
+            appState.currentFilter = 'all';
+            
+            // Фильтруем карточки по умолчанию (все)
+            appState.remainingCards = [...Array(cardsData.length).keys()];
+            
+            // Перемешиваем карточки
+            shuffleArray(appState.remainingCards);
+            
+            // Показываем экран с карточками
+            startScreen.style.display = 'none';
+            cardScreen.style.display = 'block';
+            
+            // Сбрасываем фильтр
+            filterAll.classList.add('active');
+            filterLearning.classList.remove('active');
+            filterThinking.classList.remove('active');
+            filterBehavior.classList.remove('active');
+            
+            // Загружаем первую карточку
+            loadCard();
+            updateStats();
+            updateProgressBar();
+        }
+
+        // Загрузка текущей карточки
+        function loadCard() {
+            if (appState.remainingCards.length === 0) {
+                // Все карточки изучены
+                cardFrontText.textContent = appState.currentLang === 'ru' ? 'Поздравляем!' : 'Congratulations!';
+                cardBackTranslation.textContent = appState.currentLang === 'ru' ? 'Вы изучили все карточки!' : 'You have learned all cards!';
+                cardBackExample.textContent = '';
+                cardBackExampleTranslation.textContent = '';
+                card.classList.remove('flipped');
+                return;
+            }
+            
+            const cardIndex = appState.remainingCards[appState.currentCardIndex];
+            const cardData = cardsData[cardIndex];
+            
+            // Устанавливаем текст в зависимости от режима
+            if (appState.currentMode === 'ru-en') {
+                cardFrontText.textContent = cardData.russian;
+                cardBackTranslation.textContent = cardData.english;
+                cardBackExample.textContent = cardData.exampleEnglish;
+                cardBackExampleTranslation.textContent = cardData.exampleRussian;
+            } else {
+                cardFrontText.textContent = cardData.english;
+                cardBackTranslation.textContent = cardData.russian;
+                cardBackExample.textContent = cardData.exampleEnglish;
+                cardBackExampleTranslation.textContent = cardData.exampleRussian;
+            }
+            
+            // Сбрасываем переворот карточки
+            card.classList.remove('flipped');
+            appState.isCardFlipped = false;
+        }
+
+        // Переворот карточки
+        function flipCard() {
+            if (appState.remainingCards.length === 0) return;
+            
+            card.classList.toggle('flipped');
+            appState.isCardFlipped = !appState.isCardFlipped;
+        }
+
+        // Отметить как выученное
+        function markAsLearned() {
+            if (appState.remainingCards.length === 0) return;
+            
+            // Анимация исчезновения карточки
+            card.classList.add('card-learned');
+            
+            // Добавляем карточку в изученные
+            const learnedCardIndex = appState.remainingCards[appState.currentCardIndex];
+            appState.learnedCards.push(learnedCardIndex);
+            
+            // Удаляем карточку из оставшихся
+            appState.remainingCards.splice(appState.currentCardIndex, 1);
+            
+            // Обновляем статистику
+            updateStats();
+            updateProgressBar();
+            
+            // Загружаем следующую карточку после небольшой задержки
+            setTimeout(() => {
+                card.classList.remove('card-learned');
+                
+                if (appState.currentCardIndex >= appState.remainingCards.length) {
+                    appState.currentCardIndex = 0;
+                }
+                
+                loadCard();
+            }, 500);
+        }
+
+        // Перемешать карточки
+        function shuffleCards() {
+            if (appState.remainingCards.length === 0) return;
+            
+            // Перемешиваем оставшиеся карточки
+            shuffleArray(appState.remainingCards);
+            
+            // Возвращаемся к первой карточке
+            appState.currentCardIndex = 0;
+            loadCard();
+            
+            // Анимация кнопки перемешивания
+            shuffleBtn.style.transform = 'scale(1.1)';
+            setTimeout(() => {
+                shuffleBtn.style.transform = 'scale(1)';
+            }, 200);
+        }
+
+        // Вернуться к выбору режима
+        function goBack() {
+            cardScreen.style.display = 'none';
+            startScreen.style.display = 'block';
+        }
+
+        // Обновление статистики
+        function updateStats() {
+            cardsLeftEl.textContent = appState.remainingCards.length;
+            cardsLearnedEl.textContent = appState.learnedCards.length;
+            
+            // Общее количество карточек зависит от фильтра
+            let totalCards;
+            if (appState.currentFilter === 'all') {
+                totalCards = cardsData.length;
+            } else {
+                totalCards = cardsData.filter(card => card.category === appState.currentFilter).length;
+            }
+            cardsTotalEl.textContent = totalCards;
+        }
+
+        // Обновление прогресс бара
+        function updateProgressBar() {
+            let totalCards;
+            if (appState.currentFilter === 'all') {
+                totalCards = cardsData.length;
+            } else {
+                totalCards = cardsData.filter(card => card.category === appState.currentFilter).length;
+            }
+            
+            // Количество изученных карточек в текущем фильтре
+            const learnedInFilter = appState.learnedCards.filter(index => {
+                if (appState.currentFilter === 'all') return true;
+                return cardsData[index].category === appState.currentFilter;
+            }).length;
+            
+            const progress = totalCards > 0 ? (learnedInFilter / totalCards) * 100 : 0;
+            progressBar.style.width = `${progress}%`;
+        }
+
+        // Переключение языка интерфейса
+        function toggleLanguage() {
+            appState.currentLang = appState.currentLang === 'ru' ? 'en' : 'ru';
+            updateUI();
+        }
+
+        // Обновление всего интерфейса в зависимости от языка
+        function updateUI() {
+            const lang = appState.currentLang;
+            const t = translations[lang];
+            
+            // Обновляем тексты интерфейса
+            document.getElementById('app-title').textContent = t.appTitle;
+            document.getElementById('app-subtitle').textContent = t.appSubtitle;
+            document.getElementById('lang-text').textContent = t.langText;
+            document.getElementById('mode-title').textContent = t.modeTitle;
+            document.getElementById('mode-description').textContent = t.modeDescription;
+            
+            // Обновляем режимы
+            document.querySelector('#mode-ru-en h3').textContent = t.modeRuEn;
+            document.querySelector('#mode-ru-en p').textContent = t.modeRuEnDesc;
+            document.querySelector('#mode-en-ru h3').textContent = t.modeEnRu;
+            document.querySelector('#mode-en-ru p').textContent = t.modeEnRuDesc;
+            
+            document.getElementById('start-btn').textContent = t.startBtn;
+            document.getElementById('cards-left-label').textContent = t.cardsLeft;
+            document.getElementById('cards-learned-label').textContent = t.cardsLearned;
+            document.getElementById('cards-total-label').textContent = t.cardsTotal;
+            document.getElementById('card-front-instruction').textContent = t.cardInstruction;
+            document.getElementById('card-back-instruction').textContent = t.cardInstructionBack;
+            document.getElementById('learned-text').textContent = t.learnedText;
+            document.getElementById('shuffle-text').textContent = t.shuffleText;
+            document.getElementById('back-text').textContent = t.backText;
+            document.getElementById('example-title').textContent = t.exampleTitle;
+            
+            // Обновляем фильтры
+            document.getElementById('filter-all').textContent = t.filterAll;
+            document.getElementById('filter-learning').textContent = t.filterLearning;
+            document.getElementById('filter-thinking').textContent = t.filterThinking;
+            document.getElementById('filter-behavior').textContent = t.filterBehavior;
+            
+            // Обновляем текущую карточку
+            loadCard();
+        }
+
+        // Вспомогательная функция для перемешивания массива
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // Запуск приложения после загрузки страницы
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
